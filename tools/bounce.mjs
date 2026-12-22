@@ -1,0 +1,7 @@
+// node tools/bounce.mjs out.wav seconds '<js returning a log array>'   renders audio exactly as the game would play it
+import { writeFileSync } from 'fs'; import { serve, pw } from './shot.mjs';
+export async function bounce(out, sec, log, rate = 44100) {
+  const { s, port } = await serve(), b = await pw.chromium.launch(), p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.stack)); p.on('console', (m) => console.log(m.text())); await p.goto(`http://127.0.0.1:${port}/tools/bounce.html`); await p.waitForFunction('window.ok');
+  const r = await p.evaluate(([l, n, q]) => bounce(typeof l === 'string' ? eval(l) : l, n, q), [log, sec, rate]); const parts = []; for (let i = 0; i * 3e6 < r.bytes; i++) parts.push(Buffer.from(await p.evaluate((k) => chunk(k), i), 'base64')); const d = Buffer.concat(parts), h = Buffer.alloc(44); h.write('RIFF'); h.writeUInt32LE(36 + d.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 4, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(d.length, 40); writeFileSync(out, Buffer.concat([h, d])); await b.close(); s.close(); return r;
+}
+if (process.argv[1].endsWith('bounce.mjs')) console.log(process.argv[2].split('/').pop(), JSON.stringify(await bounce(process.argv[2], +process.argv[3], process.argv[4])));

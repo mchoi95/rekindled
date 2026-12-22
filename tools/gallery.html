@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#141c3e"><canvas id=c></canvas>
+<script type=module>
+import {GL,Atlas} from '../src/gfx/gl.js'; import {paintPieces,paintFx} from '../src/gfx/pieces.js';
+const g=new GL(document.getElementById('c')); g.resize(innerWidth*devicePixelRatio,innerHeight*devicePixelRatio);const cv=document.getElementById('c');cv.style.width=innerWidth+'px';
+const A=new Atlas(g,2048,1.6); paintPieces(A); paintFx(A); const S=A.upload();
+g.time=3.2; g.begin(); g.sky.warmth=.2; g.sky.aurora=.5; g.drawSky(); const k=devicePixelRatio; g.camera(k,0,0);
+const GLc=GL.col; for(let r=0;r<9;r++)g.quad(S.paper,[0,r*122+10,innerWidth,r*122+10,0,r*122+130,innerWidth,r*122+130],GLc(.10,.14,.34,.6));
+let x=60,y=70; for(const n in S){ g.spr(S[n],x,y,Math.min(1,110/S[n].w)); x+=122; if(x>innerWidth-50){x=60;y+=122;} }
+g.flame(100,innerHeight-20,90,150,.3); g.flame(220,innerHeight-20,60,110,.7); g.fireball(360,innerHeight-90,70,.4);
+g.strip(null,[...Array(14)].map((_,i)=>({x:460+i*24,y:innerHeight-90+Math.sin(i*.6)*20,w:26})),0x99ffffff,GL.fx(.2,.3,.5),true);
+g.end();
+</script>

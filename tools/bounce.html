@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { AudioEngine } from '../src/audio/audio.js';
+// bounce(log, seconds): replays logged calls through an offline copy of the audio engine
+window.bounce = async (log, sec, rate = 44100, setup) => {
+  const c = new OfflineAudioContext(2, Math.ceil(sec * rate), rate), a = new AudioEngine({ music: true, sound: true }, c); a.clock = 0; await a.load(); if (setup) setup(a);
+  let i = 0; for (let t = 0; t < sec; t += 0.05) { while (i < log.length && log[i][0] <= t + 0.05) { const [at, f, args] = log[i++]; a.clock = at; a[f](...args); } a.clock = t; a.pump(); await Promise.resolve(); if ((t * 20 | 0) % 40 === 0) await new Promise((r) => setTimeout(r)); }
+  const b = await c.startRendering(), L = b.getChannelData(0), Rr = b.getChannelData(1), o = new Int16Array(L.length * 2); let pk = 0; for (let k = 0; k < L.length; k++) { pk = Math.max(pk, Math.abs(L[k]), Math.abs(Rr[k])); o[k * 2] = Math.max(-1, Math.min(1, L[k])) * 32767; o[k * 2 + 1] = Math.max(-1, Math.min(1, Rr[k])) * 32767; }
+  window.pcm = new Uint8Array(o.buffer); return { peak: pk, bytes: pcm.length };
+};
+window.chunk = (i, n = 3e6) => { let s = ''; const p = pcm.subarray(i * n, (i + 1) * n); for (let k = 0; k < p.length; k += 8192) s += String.fromCharCode(...p.subarray(k, k + 8192)); return btoa(s); };
+window.ok = true;
+</script>

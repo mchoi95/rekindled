@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:"Sansita Swashed";src:url(../fonts/sansita-swashed.woff2);font-weight:500 900}</style><body style="margin:0;background:#141c3e"><canvas id=c></canvas>
+<script type=module>
+import {GL,Atlas} from '../src/gfx/gl.js'; import {paintVillage,paintWindows,PLANS} from '../src/gfx/buildings.js';
+await document.fonts.load('700 20px "Sansita Swashed"');
+const c=document.getElementById('c'); const t0=performance.now(); const g=new GL(c);
+const A=new Atlas(g,3072,1.5); const M=paintVillage(A); paintWindows(A); console.info('painted',performance.now()-t0,A.y+A.row);
+c.width=3072;c.height=3072;c.style.width=innerWidth+'px'; const o=document.createElement('canvas');document.body.replaceChildren(o);o.width=o.height=3072;const x=o.getContext('2d');x.fillStyle='#8fa3d8';x.fillRect(0,0,3072,3072);x.drawImage(A.cv,0,0);o.style.width=innerWidth+'px';
+</script>

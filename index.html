@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Rekindled</title>
+<meta name="description" content="A cosy Christmas match-three. Warm a frozen village one street at a time and raise a phoenix from an ember.">
+<meta name="theme-color" content="#0d1330">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rekindled">
+<meta property="og:title" content="Rekindled"><meta property="og:description" content="A frozen village, a tiny ember, and thirty streets to light before Christmas night."><meta property="og:image" content="https://mchoi95.github.io/rekindled/icons/share.jpg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Game board. Use the arrow keys to move, space to pick up a piece, then an arrow key to swap."></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="starglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe88a"/><stop offset=".5" stop-color="#ffbe33"/><stop offset="1" stop-color="#f58a1c"/></linearGradient></defs></svg>
+<div id="ui"></div>
+<div id="fade"></div>
+<div id="boot"><i></i><p>Warming up</p></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
