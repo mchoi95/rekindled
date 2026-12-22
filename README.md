@@ -24,7 +24,7 @@ If you host it at a different address, update the `og:image` address near the to
 
 On a phone, "Add to Home Screen" makes it open full screen like an app.
 
-Anyone with the link can play. The page asks search engines not to list it, but the four first names are visible to anyone who opens it.
+Anyone with the link can play. The page asks search engines not to list it, but the first names are visible to anyone who opens it.
 
 ## Change the words
 
