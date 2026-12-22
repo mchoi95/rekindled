@@ -24,8 +24,8 @@ export class Title extends Timeline {
     const first = this.cleared === 0, all = this.cleared >= 30, letters = [...'Rekindled'];
     ui.layer.append(h('div', { class: 'title' },
       h('div', { class: 'gear' }, ui.round(ICON.gear(), 'Settings', () => this.menu())),
-      h('div', { class: 'top' }, h('h1', { class: 'logo', 'aria-label': 'Rekindled' }, letters.map((c, i) => h('span', { 'aria-hidden': 'true', style: `animation-delay:${0.15 + i * 0.075}s` }, c))), h('p', { class: 'dedic' }, h('b', {}, DEDICATION.to), DEDICATION.lines.join(' '), h('i', {}, DEDICATION.when))),
-      h('div', { class: 'foot' }, ui.btn(first ? 'Light the first lamp' : all ? 'Visit the village' : 'Keep the fire going', () => app.go(first ? 'play' : 'map', first ? { level: 1 } : {}), 'main big'))));
+      h('div', { class: 'top' }, h('h1', { class: 'logo', 'aria-label': 'Rekindled' }, letters.map((c, i) => h('span', { 'aria-hidden': 'true', style: `animation-delay:${0.15 + i * 0.075}s` }, c))), h('p', { class: 'dedic' }, h('b', {}, DEDICATION.to), DEDICATION.lines.map((s) => h('span', {}, s)), h('i', {}, DEDICATION.when))),
+      h('div', { class: 'foot' }, ui.btn(first ? 'Light the first lamp' : all ? 'Visit the village' : 'Keep the fire going', () => app.go(first ? 'play' : 'map', first ? { level: 1 } : {}), 'main big'), ui.btn('Free play', () => app.go('free'), 'soft'))));
     app.audio.scene('title');
   }
   menu() { const { ui } = this.app; const c = ui.card([h('h2', {}, 'Settings'), settings(this.app), h('div', { class: 'col' }, ui.btn('Done', () => c.close(), 'main'))], { label: 'Settings', onclose: () => c.close() }); }
@@ -33,7 +33,7 @@ export class Title extends Timeline {
   down(p) { const b = this.bird, fx = this.app.fx; if (Math.hypot(p.x - b.x, p.y - b.y + 40 * b.s) < 90 * b.s) { b.cheer(1.3); this.app.audio.sfx('cheer', { n: 1 + ((R() * 4) | 0) }); for (let i = 0; i < 16; i++) fx.ember(b.x + (R() - 0.5) * 60 * b.s, b.y - R() * 70 * b.s, 1.1, 1); } else { for (let i = 0; i < 7; i++) fx.add({ s: 'spark', x: p.x + (R() - 0.5) * 44, y: p.y + (R() - 0.5) * 44, vx: (R() - 0.5) * 60, vy: -20 - R() * 40, life: 0.5 + R() * 0.5, size: 0.4, end: 0, c: [1, 0.86, 0.6], rot: R() * 3 }); this.app.audio.sfx('tap'); } }
   update(dt) { super.update(dt); const { app } = this; this.bird.update(dt); app.fx.update(dt); app.snow.update(dt, app.W, app.H, this.warm * 0.85); app.audio.warmth?.(this.cleared / 30); }
   draw(gl) {
-    const { app, S, k, gy } = this, W = app.world, t = this.t, A = app.W, H = app.H, cx = this.cx, w = this.warm, wk = this.wake; gl.sky.warmth = w * 0.9; gl.sky.aurora = 0.75; gl.sky.stars = 1.1; gl.sky.moon = this.wide ? [0.9, 0.17, 0.05, 1] : [0.83, 0.335, 0.036, 1]; gl.sky.pan = [t * 0.0006, 0]; gl.post.frost = (1 - w) * 0.35; gl.post.vignette = 0.62; gl.drawSky();
+    const { app, S, k, gy } = this, W = app.world, t = this.t, A = app.W, H = app.H, cx = this.cx, w = this.warm, wk = this.wake; gl.sky.warmth = w * 0.9; gl.sky.aurora = 0.75; gl.sky.stars = 1.1; gl.sky.moon = this.wide ? [0.9, 0.17, 0.05, 1] : this.moonAt || [0.9, 0.41, 0.036, 1]; gl.sky.pan = [t * 0.0006, 0]; gl.post.frost = (1 - w) * 0.35; gl.post.vignette = 0.62; gl.drawSky();
     const X = (x) => cx + x * k, Y = (y) => gy + y * k; W.hill(gl, (x) => Y(-150 + Math.sin((x - cx) / k * 0.007 + 1) * 24), -10, A + 10, H, w * 0.7, 0.45, 18, k); for (const f of this.firs) if (f.y < -80) W.fir(gl, f.i, X(f.x), Y(f.y), f.s * k, w, 1, 0.35);
     W.hill(gl, (x) => Y(-118 + Math.sin((x - cx) / k * 0.0062 + 4) * 16), -10, A + 10, H, w * 0.85, 0.2, 18, k); let row = 0;
     for (const [n, x, y, s, lv, hz] of TOWN) {

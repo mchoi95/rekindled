@@ -190,7 +190,7 @@ export class Board {
     if (L.frost) out.frost = this.block.reduce((s, b) => s + (b?.t === 'frost' ? 1 : 0), 0);
     return out;
   }
-  won() { const g = this.goalsLeft(); for (const k in g) if (g[k] > 0) return false; return true; }
+  won() { if (this.level.endless) return false; const g = this.goalsLeft(); for (const k in g) if (g[k] > 0) return false; return true; }
   progress() { // 0..1, how warm the street is
     const g = this.goalsLeft(), n = this.need;
     let s = 0, m = 0;

@@ -1,6 +1,10 @@
 # Rekindled
 
-A cosy Christmas match-three. The village has gone dark and frozen, and the last ember has hatched into a very small phoenix. Swap ornaments, candles, bells and stars, send warmth into the houses, and relight thirty streets before Christmas night.
+**[Play it](https://mchoi95.github.io/rekindled/)** · **[Watch the trailer](https://mchoi95.github.io/rekindled/trailer/)** (45 seconds, shows the ending)
+
+A cozy Christmas match-three. The village has gone dark and frozen, and the last ember has hatched into a very small phoenix. Swap ornaments, candles, bells and stars, send warmth into the houses, and relight thirty streets before Christmas night.
+
+There is a story, and there is **free play** for anyone who would rather just match: no goals, no move limit, no losing. Points add up for ever, and each street that fills with light gives way to another. It is on the title screen, on the card after the first street, and in the village settings, and it never touches story progress.
 
 No lives, no timers, no waiting, no shop. It runs in a phone or desktop browser, works offline after the first visit, and keeps progress on the device.
 
@@ -20,7 +24,7 @@ The folder is the website. There is nothing to build.
 
 **GitHub Pages:** put these files at the top of a repository, then Settings → Pages → Deploy from a branch → `main`, `/ (root)`. The link appears on the same page a minute later.
 
-If you host it at a different address, update the `og:image` address near the top of `index.html`, so the picture still appears when the link is pasted into a chat.
+If you host it at a different address, update the `og:image` address near the top of `index.html` and `trailer/index.html`, so the picture still appears when the link is pasted into a chat.
 
 On a phone, "Add to Home Screen" makes it open full screen like an app.
 
@@ -31,6 +35,8 @@ Anyone with the link can play. The page asks search engines not to list it, but 
 Everything written to the group is in `src/dedication.js`: the title-screen dedication, the closing lines, and the five names that float up in the finale.
 
 The four shops with names on them (April's Bakery, Shuai's Toy Shop, Sameer's Clock Tower, Chris's Bookshop) are in `src/core/levels.js` and `src/gfx/buildings.js`.
+
+The trailer is a finished video, so new words or signs do not appear in it by themselves.
 
 After changing anything once it is online, raise `VERSION` at the top of `sw.js`. Phones that already have the game keep the old copy until you do.
 
@@ -51,8 +57,9 @@ Every number a player can feel is in `src/core/balance.js`, and every one is mar
 |---|---|
 | `src/core` | The rules, the thirty streets, the balance numbers, the simulated players |
 | `src/gfx` | All artwork, painted by code when the game opens. There are no picture files |
-| `src/scenes` | Title, village map, a street, the finale |
+| `src/scenes` | Title, village map, a street, free play, the finale |
 | `src/audio` | Every instrument, sound and song, made by code. There are no sound files |
+| `trailer` | The trailer and its page. The game does not need it, and phones do not store it |
 | `tools` | Simulator, tests, trailer maker. The game does not need them |
 
 Checks, about a minute each:

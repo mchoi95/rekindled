@@ -28,6 +28,8 @@ button:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-of
 .logo span { display: inline-block; animation: kindle 1s cubic-bezier(.2, 1.3, .4, 1) both; padding: .1em .035em .16em; margin: -.1em -.035em -.16em; color: transparent; background: inherit; -webkit-background-clip: text; background-clip: text; }
 @keyframes kindle { from { opacity: 0; transform: translateY(26px) scale(.8) rotate(-6deg); filter: brightness(.2); } 60% { filter: brightness(1.9); } to { opacity: 1; transform: none; filter: brightness(1); } }
 .dedic { max-width: 21em; margin: 12px auto 0; font-size: clamp(17px, 4.6vw, 21px); line-height: 1.36; color: #ffeccb; text-wrap: balance; text-shadow: 0 1px 8px rgba(8, 8, 40, .95), 0 0 3px rgba(8, 8, 40, .8); animation: rise 1.2s .9s both; }
+.dedic { position: relative; } .dedic::before { content: ""; position: absolute; z-index: -1; inset: -14px -34px -16px; background: radial-gradient(closest-side, rgba(10, 12, 48, .5), rgba(10, 12, 48, .34) 55%, transparent); }
+.dedic span { display: block; text-wrap: balance; } .dedic span + span { margin-top: 2px; }
 .dedic i { display: block; margin-top: 5px; font-style: normal; font-weight: 700; font-size: .84em; color: #ffcf8f; }
 .dedic b { display: block; font: 700 1.16em/1.3 var(--disp); color: #ffd98a; margin-bottom: 3px; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
@@ -35,7 +37,8 @@ button:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-of
 .title .btn.big { animation: breathe 3s 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.035); filter: brightness(1.07); } }
 
-@media (orientation: landscape) { .title { align-items: flex-start; text-align: left; padding-left: calc(var(--sl) + 5vw); padding-top: calc(var(--st) + 5vh); padding-bottom: calc(var(--sb) + 7vh); } .title .top { width: 44vw; } .logo { font-size: min(9.6vw, 21vh); margin-left: -.1em; } .dedic { margin: 8px 0 0; font-size: clamp(15px, min(1.75vw, 4.2vh), 23px); max-width: 23em; } .title .foot { justify-items: start; } }
+@media (orientation: landscape) { .title { align-items: flex-start; text-align: left; padding-left: calc(var(--sl) + 5vw); padding-top: calc(var(--st) + 5vh); padding-bottom: calc(var(--sb) + 7vh); } .title .top { width: 44vw; } .logo { font-size: min(9.6vw, 21vh); margin-left: -.1em; } .dedic { margin: 8px 0 0; font-size: clamp(15px, min(1.75vw, 4.2vh), 23px); max-width: 23em; } .title .foot { grid-auto-flow: column; align-items: center; } }
+@media (orientation: landscape) and (max-height: 460px) { .title { padding-bottom: calc(var(--sb) + 18px); } .title .btn.big { font-size: 23px; min-height: 54px; padding: 9px 30px 12px; } }
 
 /* map */
 .mapbar { position: absolute; top: calc(var(--st) + 10px); left: calc(var(--sl) + 12px); right: calc(var(--sr) + 12px); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
@@ -52,6 +55,8 @@ button:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-of
 .chips { display: flex; justify-content: center; gap: 13px; margin: 1px 0 4px; min-height: 30px; } .chip { display: flex; align-items: center; gap: 4px; font: 800 20px/1 var(--disp); } .chip .pic { width: 30px; height: 30px; } .chip.done b { color: var(--holly); }
 .bar { position: relative; height: 9px; border-radius: 5px; background: rgba(66, 32, 60, .17); margin: 5px 8px 1px 2px; } .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform-origin: left; border-radius: 5px; background: linear-gradient(90deg, #ffb238, #ff6f1f); transform: scaleX(0); transition: transform .35s; } .bar .ico { position: absolute; top: -7px; font-size: 22px; margin-left: -11px; } .bar .off { fill: #e9cfae; stroke: #a07c63; }
 .bar .ico.lit { animation: bump .4s; }
+.total { font: 800 25px/30px var(--disp); text-align: center; font-variant-numeric: tabular-nums; margin: 1px 0 4px; } .hud.free .bar { margin: 5px 4px 1px; }
+.guide { display: flex; justify-content: center; gap: 10px; margin: 14px 0 6px; } .guide div { flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: 1px; font-weight: 700; font-size: 15.5px; line-height: 1.15; } .guide .pic { width: 52px; height: 52px; } .card .fine { font-size: 16.5px; line-height: 1.3; margin: 8px 0 0; }
 .tip { position: absolute; left: 14px; right: 14px; bottom: calc(var(--sb) + 14px); margin: 0 auto; max-width: 420px; padding: 11px 16px 12px; text-align: center; font-size: 17.5px; line-height: 1.28; border-radius: 18px; animation: rise .5s both; } .tip b { font: 700 19px/1.2 var(--disp); color: #b03a14; display: block; }
 @media (orientation: landscape) and (min-width: 700px) { .hud { left: calc(var(--sl) + 26px); right: auto; top: calc(var(--st) + 20px); width: min(390px, 40vw); margin: 0; } .tip { right: auto; left: 26px; bottom: 26px; width: min(390px, 40vw); } }
 
@@ -78,6 +83,8 @@ button:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-of
 #boot p { max-width: 20em; text-align: center; margin: 0 24px; }
 #fade { position: fixed; inset: 0; background: #0c1130; opacity: 0; pointer-events: none; transition: opacity .28s; } #fade.on { opacity: 1; }
 @media (max-height: 620px) { .title { padding-top: calc(var(--st) + 18px); } .dedic { font-size: 16px; } .card { padding: 24px 20px 18px; } .stars.huge { font-size: 60px; } .stars.huge .ico:nth-child(2) { font-size: 74px; } }
+@media (orientation: portrait) and (max-height: 740px) { .title { padding-bottom: calc(var(--sb) + 14px); } .title .foot { gap: 10px; } .title .btn.soft { min-height: 46px; padding-top: 6px; padding-bottom: 8px; } }
+@media (orientation: portrait) and (max-height: 620px) { .title { padding-bottom: calc(var(--sb) + 12px); } .title .foot { gap: 9px; } .title .btn.big { min-height: 54px; padding-top: 8px; padding-bottom: 11px; } .title .btn.soft { min-height: 44px; padding: 5px 22px 7px; } }
 @media (prefers-reduced-motion: reduce) { .title .btn.big, #boot i { animation: none; } }
 @media (max-width: 374px) { .title { padding-left: 14px; padding-right: 14px; } .btn.big { padding: 11px 30px 14px; font-size: 24px; min-height: 58px; } .goal .nm { font-size: 13.5px; } .hud { gap: 6px; } }
 @media (orientation: portrait) and (max-height: 700px) { .title { padding-top: calc(var(--st) + 56px); } .title .logo { font-size: 15.6vw; } .title .dedic { margin-top: 2px; font-size: 15.5px; line-height: 1.3; } }

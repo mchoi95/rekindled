@@ -7,7 +7,7 @@
 // ice:   0 1 2 layers of ice under the piece
 // exits: v marks the columns where presents can leave the board
 // train: [row, col] cells the toy train carries, one step along after every move
-import { LEVEL_BALANCE } from './balance.js';
+import { FREE, LEVEL_BALANCE } from './balance.js';
 
 const loop = (r0, c0, r1, c1) => { // clockwise ring of track
   const t = [];
@@ -31,7 +31,7 @@ export const STREETS = [
 const RAW = [
   // ── Lantern Lane ─────────────────────────────────────────────────────────
   { name: 'The Old Gate', colors: 5, goal: { score: 2400 },
-    teach: { move: [[2, 3], [3, 3]], title: 'Three makes warmth', text: 'Swap two neighbours to line up three. Every match sends embers into the village.' },
+    teach: { move: [[2, 3], [3, 3]], title: 'Three makes warmth', text: 'Swap two neighbors to line up three. Every match sends embers into the village.' },
     grid: ['.......', '.......', '...a...', '.aa....', '.......', '.......', '.......'] },
   { name: 'Woodcutter’s Cottage', colors: 5, goal: { score: 3600 },
     teach: { move: [[2, 4], [3, 4]], title: 'Four makes a phoenix feather', text: 'Line up four. Match the feather later and it streaks along the way you lined it up, across a row or down a column.' },
@@ -139,3 +139,8 @@ export const LEVELS = RAW.map((l, k) => {
   const id = k + 1, [moves, two, three] = LEVEL_BALANCE[id] || [25, 8000, 14000];
   return { ...l, id, moves, stars: [two, three], street: STREETS.findIndex((s) => id >= s.from && id <= s.to) };
 });
+
+// Free play: one open board that never ends, and an order to visit the streets in. The Great Tree
+// is left out, so it stays a surprise for anyone who goes on to the story.
+export const FREE_BOARD = { name: 'Free play', colors: FREE.colors, goal: {}, endless: true, moves: Infinity, crackers: true, grid: Array(8).fill('........') };
+export const FREE_ROUND = [5, 3, 10, 25, 15, 9, 20, 13, 6, 24, 17, 28, 14, 11, 22, 2, 18, 27, 7, 16, 29, 4, 12, 23, 8, 19, 26, 1, 21];

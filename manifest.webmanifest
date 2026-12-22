@@ -1,7 +1,7 @@
 {
   "name": "Rekindled",
   "short_name": "Rekindled",
-  "description": "A cosy Christmas match-three. Warm a frozen village one street at a time and raise a phoenix from an ember.",
+  "description": "A cozy Christmas match-three. Warm a frozen village one street at a time and raise a phoenix from an ember.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

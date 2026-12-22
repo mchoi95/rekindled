@@ -12,10 +12,11 @@ import { AudioEngine } from './audio/audio.js';
 import { Title } from './scenes/title.js';
 import { MapScene } from './scenes/map.js';
 import { Play } from './scenes/play.js';
+import { Free } from './scenes/free.js';
 import { Finale } from './scenes/finale.js';
 
 const q = new URLSearchParams(location.search);
-const SCENES = { title: Title, map: MapScene, play: Play, finale: Finale };
+const SCENES = { title: Title, map: MapScene, play: Play, free: Free, finale: Finale };
 
 class App {
   constructor() {
@@ -37,7 +38,7 @@ class App {
     document.addEventListener('visibilitychange', () => this.audio.pause(document.hidden));
     const first = () => this.audio.unlock(); for (const e of ['pointerup', 'keydown', 'touchend']) addEventListener(e, first, { passive: true });
     const lv = +q.get('level');
-    this.go(q.has('finale') ? 'finale' : lv >= 1 && lv <= 30 && q.has('dev') ? 'play' : q.has('map') ? 'map' : 'title', lv ? { level: lv } : {}, true);
+    this.go(q.has('finale') ? 'finale' : lv >= 1 && lv <= 30 && q.has('dev') ? 'play' : q.has('map') ? 'map' : q.has('free') ? 'free' : 'title', lv ? { level: lv } : {}, true);
     const b = document.getElementById('boot'); b.classList.add('gone'); setTimeout(() => b.remove(), 800);
     this.ready = true;
     if (!this.manual) { this.last = performance.now(); requestAnimationFrame((t) => this.loop(t)); }

@@ -76,6 +76,24 @@ Fixed by playing it with real touches in a real browser, because no simulation w
 - Long chains dragged. They now speed up step by step after the second cascade. Half of all turns settle in one to three seconds; the longest, an eight-step chain full of specials, takes about seven.
 - Goals said "Deliver" and "Melt" with no number or object. They now say what to do.
 
+## Free play
+
+No goal and no move limit, so there is no win rate to tune. The only question is how long one street should last before the scenery changes.
+
+| Simulated player | Turns to light a street, typical | Range (middle 80%) |
+|---|---|---|
+| Swipes at random | 36 | 21 to 51 |
+| Relaxed | 24 | 12 to 38 |
+| Focused | 20 | 11 to 33 |
+
+That is 20,000 points a street\*. At 15,000 a relaxed player needed 18 turns, about a minute, which felt hurried for the mode meant for unwinding. It is roughly a minute and a half now, by estimate and not by watching anyone.
+
+Over 30,000 simulated turns the board never ran out of moves. If it ever does, it reshuffles itself; that was tested by forcing it. The numbers are `FREE` in `src/core/balance.js`, all placeholders. To measure again:
+
+```bash
+node tools/free.mjs
+```
+
 ## Weak spots to watch
 
 - **Presents are the luckiest goal.** On streets 11, 12, 14, 15, 19 and 23 most wins are comfortable, but the losses are not close: a present is still far from the door when the moves run out. More moves barely helps. If friends complain about one kind of street, it will be this one. Try `presentChance` or extra doorsteps before adding moves.

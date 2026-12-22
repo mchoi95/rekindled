@@ -42,6 +42,13 @@ export const RULES = {
   hintAfterMs: 6500,     // PLACEHOLDER: tune. Idle time before a gentle hint
 };
 
+// Free play: no goal and no move limit. Points warm the street; a warm street makes way for the next.
+export const FREE = {
+  colors: 5,             // PLACEHOLDER: tune. Kinds of piece on the board (fewer means more cascades)
+  street: 20000,         // PLACEHOLDER: tune. Points that light one street
+  growth: 1.5,           // PLACEHOLDER: tune. How fast the phoenix grows: story streets' worth per free street
+};
+
 // Per level: [moves, two-star score, three-star score].
 // One star is always earned by finishing the goal.
 export const LEVEL_BALANCE = {

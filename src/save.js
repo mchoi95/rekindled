@@ -1,6 +1,6 @@
 // Progress lives in this browser only.
 const KEY = 'rekindled.save.v1';
-const fresh = () => ({ v: 1, stars: {}, best: {}, seen: {}, finale: false, music: true, sound: true, calm: false, last: 1 });
+const fresh = () => ({ v: 1, stars: {}, best: {}, seen: {}, finale: false, music: true, sound: true, calm: false, last: 1, free: { score: 0, lit: 0, warm: 0 } });
 let data = fresh();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) data = { ...fresh(), ...s }; } catch { /* private window: play on without saving */ }
 export const save = {
@@ -12,5 +12,6 @@ export const save = {
   get level() { let n = 1; while (n <= 30 && data.stars[n]) n++; return n; }, // next street to light (31 when all are lit)
   get cleared() { return Object.keys(data.stars).length; },
   get total() { return Object.values(data.stars).reduce((a, b) => a + b, 0); },
-  reset() { const { music, sound, calm } = data; data = { ...fresh(), music, sound, calm }; this.write(); },
+  reset() { const { music, sound, calm, free } = data; data = { ...fresh(), music, sound, calm, free }; this.write(); }, // the story starts over; free play keeps its own count
+  freeReset() { data.free = fresh().free; this.write(); },
 };

@@ -23,11 +23,11 @@ const GOAL = { score: ['flame', 'points'], ice: ['ice1', 'Melt all the ice'], dr
 const LESSON_ART = { 1: 'g0', 2: 'feather', 3: 'burst', 4: 'ice1', 5: 'flame', 6: 'drift2', 8: 'ice2', 10: 'flame', 11: 'gift0', 16: 'shell1', 18: 'g1', 21: 'lamp1', 24: 'cracker', 26: 'frost' };
 
 export class Play extends Timeline {
-  constructor(app, { level = 1, seed, quiet } = {}) {
-    super(); this.app = app; this.S = app.S; this.fx = app.fx; this.id = level; this.L = LEVELS[level - 1]; this.seed = seed ?? ((Math.random() * 1e9) | 0); this.quiet = quiet; this.tries = 0;
+  constructor(app, { level = 1, seed, quiet, L } = {}) {
+    super(); this.app = app; this.S = app.S; this.fx = app.fx; this.id = level; this.L = L || LEVELS[level - 1]; this.seed = seed ?? ((Math.random() * 1e9) | 0); this.quiet = quiet; this.tries = 0;
     this.warm = 0; this.shake = 0; this.rate = 1; this.dimBoard = 0; this.lampLit = 0;
     this.buildStreet(); this.start(this.seed);
-    app.audio.scene('play', this.L.street, level);
+    app.audio.scene('play', LEVELS[level - 1].street, level);
     if (!quiet) this.intro();
   }
   start(seed) {
@@ -234,8 +234,8 @@ export class Play extends Timeline {
 
   // ── endings ───────────────────────────────────────────────────────────────
   async win() {
-    this.over = true; const { app, fx, S } = this, A = app.audio, W = app.W, H = app.H; this.warmT = 1; this.askLights(0.05); A.sfx('win'); A.duck?.(0.5, 2); this.bird.cheer(1.5);
-    this.dimT = 0; const k = Math.min((W * 0.86) / S['t:relit'].w, 0.8), wx = this.land ? this.bx / 2 : W / 2, wy = this.land ? H * 0.4 : (this.hudB + this.gy) / 2 + 8; fx.word(S['t:relit'], wx, wy, this.land ? Math.min(k, (this.bx * 0.86) / S['t:relit'].w) : k, 1.9, { vy: -8 }); this.showOff(0.4); this.lampT = 1;
+    this.over = true; const { app, fx } = this, A = app.audio, W = app.W; this.warmT = 1; this.askLights(0.05); A.sfx('win'); A.duck?.(0.5, 2); this.bird.cheer(1.5);
+    this.dimT = 0; this.relitWord(); this.showOff(0.4); this.lampT = 1;
     await this.wait(1.35); if (this.dead) return; this.fast = true; const n = this.board.movesLeft;
     if (n > 0) {
       const arm = this.board.finaleArm(), gap = cl(1.9 / n, 0.055, 0.15), r = this.mv?.parentNode.getBoundingClientRect(), mx = r ? r.left + r.width / 2 : W * 0.85, my = r ? r.top + r.height / 2 : 60;
@@ -246,6 +246,7 @@ export class Play extends Timeline {
     if (this.dead) return; this.fast = false; this.rate = 1; this.score = this.board.score; for (let j = 0; j < 5; j++) this.at(j * 0.16, () => this.shell(j));
     await this.wait(0.7); if (this.dead) return; this.done();
   }
+  relitWord() { const { S, app } = this, W = app.W, w = S['t:relit'].w, k = Math.min((W * 0.86) / w, 0.8); this.fx.word(S['t:relit'], this.land ? this.bx / 2 : W / 2, this.land ? app.H * 0.4 : (this.hudB + this.gy) / 2 + 8, this.land ? Math.min(k, (this.bx * 0.86) / w) : k, 1.9, { vy: -8 }); }
   shell(j) { const top = this.app.safeT + (this.land ? 40 : 110), x = this.land ? this.bx * (0.12 + R() * 0.8) : this.app.W * (0.1 + R() * 0.8), y = mix(top, this.gy - 60 * this.ks, R() * 0.6), c = HUES[(j * 2 + ((R() * 2) | 0)) % 6]; const y0 = this.gy - 20; this.fx.send(x + (R() - 0.5) * 40, y0, x, y, { life: 0.36, size: 0.9, bend: 0.05, c: [1, 0.85, 0.6], done: () => { this.fx.firework(x, y, 150 * Math.max(0.8, this.ks), c, 0.75 + R() * 0.5); this.app.audio.sfx('firework'); } }); }
   showOff(delay) { // the phoenix takes a turn over the street it helped to light
     const b = this.bird, k = b.s; this.at(delay, () => { if (this.dead) return; this.flight = { t: 0, life: 2.3 }; b.pose = 'fly'; b.flapRate = 10; b.burn = 0.35 + 0.3 * b.g; for (let i = 0; i < 14; i++) this.fx.ember(b.x + (R() - 0.5) * 40 * k, b.y - R() * 60 * k, 1.2, 1); });
@@ -254,7 +255,7 @@ export class Play extends Timeline {
     const { app } = this, ui = app.ui, stars = this.board.stars(), sc = this.board.score, best0 = app.save.d.best[this.id] || 0, first = !app.save.done(this.id); app.save.result(this.id, stars, sc); if (app.preview) return;
     if (this.id === 30) { app.go('finale', { first }); return; }
     const n = h('div', { class: 'scoreline' }, '0'); const S = ui.stars(stars, 'huge');
-    const c = ui.card([h('p', { class: 'sub' }, first ? 'Street relit' : 'Glowing again'), h('h2', {}, this.L.name), S, n, h('div', { class: 'row' }, ui.btn('Again', () => { c.close(); this.again(); this.flight = null; this.bird.pose = 'perch'; this.bird.burn = 0; this.layout(); }, 'soft'), ui.btn(this.id < 30 ? 'Onward' : 'Village', () => app.go('map', { from: first ? this.id : 0, at: Math.min(30, this.id + 1) }), 'main'))], { label: 'Street relit' });
+    const c = ui.card([h('p', { class: 'sub' }, first ? 'Street relit' : 'Glowing again'), h('h2', {}, this.L.name), S, n, h('div', { class: 'row' }, ui.btn('Again', () => { c.close(); this.again(); this.flight = null; this.bird.pose = 'perch'; this.bird.burn = 0; this.layout(); }, 'soft'), ui.btn(this.id < 30 ? 'Onward' : 'Village', () => app.go('map', { from: first ? this.id : 0, at: Math.min(30, this.id + 1) }), 'main')), this.id === 1 && first ? h('button', { class: 'link', type: 'button', onclick: () => { app.audio.sfx('tap'); app.go('free'); } }, 'Or skip the story: free play') : null], { label: 'Street relit' });
     [...S.children].forEach((e, i) => setTimeout(() => { e.classList.add('show'); if (i < stars) app.audio.sfx('star', { n: i }); }, 320 + i * 330));
     const t0 = performance.now(), tick = () => { const u = Math.min(1, (performance.now() - t0) / 1100); n.firstChild.data = Math.round(sc * (1 - (1 - u) ** 3)).toLocaleString('en-US'); if (u < 1) requestAnimationFrame(tick); else if (sc > best0 && best0) n.append(h('small', {}, 'Your best here so far')); }; tick(); ui.say(`Street relit. ${stars} stars, ${sc} points.`);
   }
@@ -276,10 +277,10 @@ export class Play extends Timeline {
     this.balls = this.balls.filter((b) => (b.t += dt) < b.life); if (this.glyph && (this.glyph.t += dt) > this.glyph.life) this.glyph = null;
     this.shake = Math.max(0, this.shake - dt * 3.6); this.dimBoard += ((this.dimT || 0) - this.dimBoard) * Math.min(1, dt * 9);
     for (const l of this.lights) if (l.v > 1) l.v = Math.max(1, l.v - dt * 1.6);
-    const lit = this.lights.reduce((s, l) => s + (l.v > 0 ? 1 : 0), 0) / this.lights.length; this.warm += (Math.max(lit, this.lampT || 0) - this.warm) * Math.min(1, dt * 1.6); this.app.audio.warmth?.(this.warm);
+    const lit = this.lights.reduce((s, l) => s + (l.v > 0 ? 1 : 0), 0) / this.lights.length; this.warm += (Math.max(lit, this.lampT || 0) - this.warm) * Math.min(1, dt * 1.6); this.app.audio.warmth?.(this.air);
     this.scoreShown += (this.score - this.scoreShown) * Math.min(1, dt * 7); if (this.fill) { this.fill.style.transform = `scaleX(${cl(this.scoreShown / this.barTop)})`; const s = this.board.won() ? this.scoreShown : this.scoreShown, T = [this.goals0.score || this.barTop * 0.2, this.L.stars[0], this.L.stars[1]]; this.barStars.forEach((e, i) => { if (s >= T[i] - 1 && !e.dataset.on) { e.dataset.on = 1; e.classList.add('lit'); e.firstChild.firstChild.setAttribute('class', 'on'); } }); }
     if (this.sweep) { const s = this.sweep, b = s.b; s.t += dt; const u = s.t / s.life, bw = this.cell * this.board.W, bh = this.cell * this.board.H; b.x = this.bx + bw * (0.5 + 0.28 * Math.sin(u * 5)); b.y = this.by + bh * 1.5 - (bh * 2.6 + 300) * u; b.rot = 0.28 * Math.cos(u * 5); b.update(dt); if (u >= 1) this.sweep = null; }
-    this.birdUpdate(dt); this.app.snow.update(dt, this.app.W, this.app.H, this.warm);
+    this.birdUpdate(dt); this.app.snow.update(dt, this.app.W, this.app.H, this.air);
     if (this.can && !this.busy) { this.idle += dt; if (this.idle > (this.teach ? 5.6 : RULES.hintAfterMs / 1000) && !this.hint) { const m = this.teach && this.board.isValid(...this.teach) ? this.teach : best(this.board, this.board.moves()); if (m) this.hint = { m, t: 0 }; } if (this.hint) this.hint.t += dt; }
     if (!this.busy && this.can && R() < dt * 1.5) { const a = [...this.v.values()], v = a[(R() * a.length) | 0]; if (v) this.fx.add({ s: 'spark', x: this.px(v.x) + (R() - 0.6) * this.cell * 0.4, y: this.py(v.y) - R() * this.cell * 0.25, vx: 0, vy: 0, life: 0.55, size: 0.05, end: 0.5 * (this.cell / 50), c: [1, 0.95, 0.82], rot: R(), fade: 1 }); }
   }
@@ -288,15 +289,25 @@ export class Play extends Timeline {
     b.update(dt);
   }
 
+  // Where the scenery has scrolled to: far hill, near hill, stars. Free play walks these along.
+  get scroll() { return this.sc || (this.sc = { far: this.id, near: this.id * 2, sky: this.id }); }
+  get air() { return this.warm; } // warmth of the sky, the snow and the hills
   drawStreet(gl) {
-    const { app, S } = this, w = this.warm, t = this.t, k = this.ks, W = app.world, X = (x) => this.cx + x * k, G = this.gy; gl.sky.warmth = w; gl.sky.aurora = 0.10 + w * 0.25; gl.sky.stars = 0.65 + w * 0.35; gl.sky.moon = [this.land ? 0.14 : 0.84, (app.safeT + (this.land ? app.H * 0.17 : 138)) / app.H, 0.034 * Math.min(1.4, 900 / app.H), 0.9]; gl.sky.pan = [this.id * 0.37, this.id * 0.11]; gl.post.frost = (1 - w) * 0.8; gl.post.vignette = mix(0.75, 0.42, w); gl.drawSky();
-    const far = (x) => G - 66 * k + Math.sin(x * 0.011 + this.id) * 12 * k; W.hill(gl, far, -20, app.W + 20, G + 40, w * 0.7, 0.55, 14, 0.7);
-    for (const b of this.back) { const x = X(b.x), y = G - (58 - b.y) * k + Math.sin(x * 0.011 + this.id) * 12 * k; if (x < -120 || x > app.W + 120) continue; if (b.fir) W.fir(gl, 0, x, y, b.s * k * 1.1, w * 0.6, 1, 0.5); else W.building(gl, b.n, x, y, b.s * k, w * 0.6, t, (i) => cl(w * 1.6 - i * 0.12) * 0.85, { flip: b.flip, haze: 0.55, noSmoke: true }); }
-    const near = (x) => G - 5 * k + Math.sin(x * 0.017 + this.id * 2) * 4 * k; W.hill(gl, near, -20, app.W + 20, app.H + 20, w, 0, 18, 1);
-    for (const f of this.firs) { const x = X(f.x); if (x > -80 && x < app.W + 80) W.fir(gl, f.i, x, G + 3 * k, f.s * k, w); }
-    for (let i = this.bld.length - 1; i >= 0; i--) { const b = this.bld[i], x = X(b.x); if (x < -170 * k || x > app.W + 170 * k) continue; const L = this.lights.filter((l) => l.b === i), on = (j) => { const l = L.find((q) => q.i === j); return l ? l.v : 0; }; const lit = L.reduce((s, l) => s + Math.min(1, l.v), 0) / Math.max(1, L.length); W.building(gl, b.n, x, G + 6 * k, b.s * k, mix(lit * 0.75, 1, w * w * (lit > 0.5 ? 1 : lit)), t, on, { flip: b.flip, amb: mix(0.12, 1, w), star: b.n === 'great' ? cl(w * 6 - 5) : 0 }); }
-    this.posts.forEach((p, i) => { const x = X(p.x); if (x > -30 && x < app.W + 30) W.lamp(gl, x, G + 22 * k, 0.8 * k, cl(w * 3.2 - i * 0.5), t); });
-    W.glints(gl, this.glints.map(([x, y]) => [x * app.W, G + 4 + y * (app.H - G)]), t, w, 1.1);
+    const { app } = this, w = this.air, k = this.ks, W = app.world, G = this.gy, { far: f, near: n, sky } = this.scroll; gl.sky.warmth = w; gl.sky.aurora = 0.10 + w * 0.25; gl.sky.stars = 0.65 + w * 0.35; gl.sky.moon = [this.land ? 0.14 : 0.84, (app.safeT + (this.land ? app.H * 0.17 : 138)) / app.H, 0.034 * Math.min(1.4, 900 / app.H), 0.9]; gl.sky.pan = [sky * 0.37, sky * 0.11]; gl.post.frost = (1 - w) * 0.8; gl.post.vignette = mix(0.75, 0.42, w); gl.drawSky();
+    const far = (x) => G - 66 * k + Math.sin(x * 0.011 + f) * 12 * k; W.hill(gl, far, -20, app.W + 20, G + 40, w * 0.7, 0.55, 14, 0.7); this.sets((st, cx, a) => this.drawBack(gl, st, cx, a));
+    const near = (x) => G - 5 * k + Math.sin(x * 0.017 + n) * 4 * k; W.hill(gl, near, -20, app.W + 20, app.H + 20, w, 0, 18, 1); this.sets((st, cx, a) => this.drawFront(gl, st, cx, a));
+    W.glints(gl, this.glints.map(([x, y]) => [x * app.W, G + 4 + y * (app.H - G)]), this.t, w, 1.1);
+  }
+  sets(f) { f(this, this.cx, 1); }
+  drawBack(gl, st, cx, a) {
+    const { app } = this, w = st.warm, t = this.t, k = this.ks, W = app.world, G = this.gy;
+    for (const b of st.back) { const x = cx + b.x * k, y = G - (58 - b.y) * k + Math.sin(x * 0.011 + this.scroll.far) * 12 * k; if (x < -120 || x > app.W + 120) continue; if (b.fir) W.fir(gl, 0, x, y, b.s * k * 1.1, w * 0.6, a, 0.5); else W.building(gl, b.n, x, y, b.s * k, w * 0.6, t, (i) => cl(w * 1.6 - i * 0.12) * 0.85, { flip: b.flip, haze: 0.55, noSmoke: true, a }); }
+  }
+  drawFront(gl, st, cx, a) {
+    const { app } = this, w = st.warm, t = this.t, k = this.ks, W = app.world, G = this.gy, X = (x) => cx + x * k;
+    for (const f of st.firs) { const x = X(f.x); if (x > -80 && x < app.W + 80) W.fir(gl, f.i, x, G + 3 * k, f.s * k, w, a); }
+    for (let i = st.bld.length - 1; i >= 0; i--) { const b = st.bld[i], x = X(b.x); if (x < -170 * k || x > app.W + 170 * k) continue; const L = st.lights.filter((l) => l.b === i), on = (j) => { const l = L.find((q) => q.i === j); return l ? l.v : 0; }; const lit = L.reduce((s, l) => s + Math.min(1, l.v), 0) / Math.max(1, L.length); W.building(gl, b.n, x, G + 6 * k, b.s * k, mix(lit * 0.75, 1, w * w * (lit > 0.5 ? 1 : lit)), t, on, { flip: b.flip, amb: mix(0.12, 1, w), star: b.n === 'great' ? cl(w * 6 - 5) : 0, a }); }
+    st.posts.forEach((p, i) => { const x = X(p.x); if (x > -30 && x < app.W + 30) W.lamp(gl, x, G + 22 * k, 0.8 * k * (0.4 + 0.6 * a), cl(w * 3.2 - i * 0.5) * a, t); });
   }
   drawPiece(gl, v) {
     const { S, cell } = this, b = this.board, u = cell / 100; let x = this.px(v.x + v.ox), y = this.py(v.y + v.oy), a = v.a; if (a <= 0.01) return;
@@ -318,7 +329,7 @@ export class Play extends Timeline {
 
   draw(gl) {
     const { app, S, cell } = this, b = this.board, t = this.t, D = app.dpr, sh = this.shake * this.shake * 7; if (sh > 0.01) gl.camera(D, Math.sin(t * 71) * sh * D, Math.cos(t * 83) * sh * D);
-    this.drawStreet(gl); app.snow.draw(gl, S, app.W, app.H, this.warm, 0.85, 1); if (!this.flight) this.bird.draw(gl);
+    this.drawStreet(gl); app.snow.draw(gl, S, app.W, app.H, this.air, 0.85, 1); if (!this.flight) this.bird.draw(gl);
     gl.spr(this.boardTex, this.bx - this.pad, this.by - this.pad);
     // the board catches a little of the firelight
     gl.spr(S.glow, this.birdX + 20, this.by + 6, 3.2, 1.5, 0, col(1, 0.55, 0.2, 0.05 + 0.06 * this.bird.g, 1));
