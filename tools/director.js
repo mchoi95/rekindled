@@ -2,7 +2,7 @@
 import { DEDICATION } from '../src/dedication.js';
 import { growth } from '../src/scenes/play.js';
 const FPS = 30, rk = window.rk, cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), ease = (u) => u * u * (3 - 2 * u);
-let seed = 1; const reseed = (n) => { seed = (n * 2654435761 + 97) >>> 0 || 1; }; Math.random = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+let seed = 1; const reseed = (n) => { seed = (n * 2654435761 + 97) >>> 0 || 1; }; window.rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const tickle = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 
 // every sound the game asks for, with the time it asked
@@ -42,5 +42,6 @@ export async function frame(f, draw) {
     reseed(f + 500009); const g = rk.gl; g.begin(); g.camera(rk.dpr, 0, 0); rk.scene.draw(g); g.end(); for (const c of CAPS) c.e.style.opacity = Math.min(cl((T - c.a) * 3), cl((c.b - T) * 3)); const inn = cl(T / 0.8), cuts = SHOTS.slice(1).reduce((m, q) => Math.max(m, 1 - Math.abs(T - q.at) / (q.at === s5 ? 0.4 : 0.09)), 0), out = cl((T - (LEN - 0.9)) / 0.8); black.style.opacity = Math.max(1 - inn, cl(cuts) * (T > s5 - 0.5 && T < s5 + 0.5 ? 1 : 0.55), out); black.style.zIndex = 2;
     const e = T - END; logo.style.opacity = cl(e * 1.4); logo.style.transform = `translateY(${(1 - ease(cl(e * 0.9))) * 26}px) scale(${0.94 + 0.06 * ease(cl(e * 0.8))})`; to.style.opacity = cl((e - 0.7) * 1.4); when.style.opacity = cl((e - 1.3) * 1.4);
   }
+  else { reseed(f + 500009); const g = rk.gl; g.begin(); g.camera(rk.dpr, 0, 0); rk.scene.draw(g); } // skipping ahead: drawing also settles a few values the next step needs, so do all of it but the painting
   busy = false; }
 export const frames = Math.round(LEN * FPS); export { log }; window.director = { frame, frames, log, LEN }; window.filmReady = true;
