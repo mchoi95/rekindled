@@ -28,7 +28,7 @@ Anyone with the link can play. The page asks search engines not to list it, but 
 
 ## Change the words
 
-Everything written to the group is in `src/dedication.js`: the title-screen dedication, the closing lines, and the five names that float up in the finale. **The last ember says "and me".** Put your own name there if you would rather sign it.
+Everything written to the group is in `src/dedication.js`: the title-screen dedication, the closing lines, and the five names that float up in the finale.
 
 The four shops with names on them (April's Bakery, Shuai's Toy Shop, Sameer's Clock Tower, Chris's Bookshop) are in `src/core/levels.js` and `src/gfx/buildings.js`.
 

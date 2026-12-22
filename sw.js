@@ -1,5 +1,5 @@
 // Keeps the whole game on the phone, so it opens with no signal. Bump VERSION when any file changes.
-const VERSION = 'rekindled-1';
+const VERSION = 'rekindled-2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'fonts/sansita-swashed.woff2', 'fonts/alegreya-sans-500.woff2', 'fonts/alegreya-sans-700.woff2', 'fonts/alegreya-sans-800.woff2', 'icons/icon-192.png', 'icons/icon-180.png',
   'src/main.js', 'src/save.js', 'src/dedication.js', 'src/core/rng.js', 'src/core/balance.js', 'src/core/engine.js', 'src/core/levels.js', 'src/core/bots.js', 'src/gfx/gl.js', 'src/gfx/paint.js', 'src/gfx/pieces.js', 'src/gfx/buildings.js', 'src/gfx/phoenix.js', 'src/gfx/particles.js', 'src/gfx/world.js', 'src/gfx/text.js', 'src/gfx/boardart.js', 'src/ui/ui.js', 'src/ui/settings.js', 'src/scenes/timeline.js', 'src/scenes/title.js', 'src/scenes/map.js', 'src/scenes/play.js', 'src/scenes/finale.js', 'src/audio/audio.js', 'src/audio/songs.js', 'src/audio/synth.js', 'src/audio/worker.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
