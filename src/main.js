@@ -42,7 +42,13 @@ class App {
     const b = document.getElementById('boot'); b.classList.add('gone'); setTimeout(() => b.remove(), 800);
     this.ready = true;
     if (!this.manual) { this.last = performance.now(); requestAnimationFrame((t) => this.loop(t)); }
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || q.has('sw'))) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || q.has('sw'))) this.offline(navigator.serviceWorker);
+  }
+  // Keep a copy for playing with no signal, and look for a newer one on every visit. If one arrives while
+  // the title is still showing, step into it at once. Never mid-game: then it waits for the next visit.
+  offline(sw) {
+    const had = !!sw.controller; sw.addEventListener('controllerchange', () => { if (had && this.scene?.name === 'title' && !document.querySelector('.veil') && !this.going) location.reload(); });
+    sw.register('sw.js').then((r) => had && r.update()).catch(() => {});
   }
   async paint(again) {
     const g = this.gl, max = g.gl.getParameter(g.gl.MAX_TEXTURE_SIZE), hi = q.has('hires'), lite = max < 4096 || (navigator.deviceMemory && navigator.deviceMemory <= 2), rest = () => new Promise((r) => setTimeout(r, 0));
